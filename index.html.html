@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Il Tuo Piano — Daniele</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Mono:wght@300;400;500&display=swap');
+
+  :root {
+    --black: #0d0d0d;
+    --cream: #f5f0e8;
+    --rust: #c4522a;
+    --sand: #d4c4a8;
+    --dark: #1a1714;
+    --mid: #2a2420;
+    --green: #6b7d5a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: var(--cream); color: var(--black); font-family: 'DM Mono', monospace; }
+
+  .header { background: var(--black); color: var(--cream); padding: 60px 48px 48px; position: relative; overflow: hidden; }
+  .header::before { content: '✂'; position: absolute; right: 48px; top: 50%; transform: translateY(-50%); font-size: 140px; opacity: 0.05; line-height: 1; }
+  .header-label { font-size: 11px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--rust); margin-bottom: 16px; }
+  .header h1 { font-family: 'Playfair Display', serif; font-size: clamp(36px,6vw,64px); font-weight: 400; line-height: 1.1; margin-bottom: 12px; }
+  .header h1 em { color: var(--rust); font-style: italic; }
+  .header-sub { font-size: 13px; color: var(--sand); letter-spacing: 0.05em; }
+
+  .container { max-width: 900px; margin: 0 auto; padding: 48px 24px; }
+  .section { margin-bottom: 64px; }
+  .section-title { font-size: 11px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--rust); margin-bottom: 24px; padding-bottom: 12px; border-bottom: 1px solid var(--rust); }
+
+  /* ── GIORNATA ── */
+  .day-grid { display: grid; gap: 2px; }
+  .day-block { display: grid; grid-template-columns: 130px 1fr; background: var(--black); overflow: hidden; }
+  .day-time { background: var(--dark); color: var(--sand); font-size: 11px; letter-spacing: 0.1em; padding: 18px 20px; display: flex; align-items: center; }
+  .day-content { background: var(--cream); padding: 18px 24px; }
+  .day-title { font-size: 13px; font-weight: 500; color: var(--black); margin-bottom: 4px; }
+  .day-desc { font-size: 11px; color: #666; line-height: 1.6; letter-spacing: 0.02em; }
+  .day-block.core .day-content { background: var(--rust); }
+  .day-block.core .day-title, .day-block.core .day-desc { color: var(--cream); }
+  .day-block.flex .day-content { background: var(--mid); }
+  .day-block.flex .day-title { color: var(--sand); }
+  .day-block.flex .day-desc { color: #888; }
+  .day-block.neutral .day-content { background: #e8e2d6; }
+  .day-note { background: var(--dark); border-left: 3px solid var(--rust); padding: 14px 20px; margin-top: 2px; font-size: 11px; color: var(--sand); letter-spacing: 0.04em; line-height: 1.6; }
+
+  /* ── ECONOMIA ── */
+  .runway-hero { background: var(--black); padding: 32px; margin-bottom: 2px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: center; }
+  .runway-input-wrap { display: flex; flex-direction: column; gap: 8px; }
+  .runway-input-label { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--sand); }
+  .runway-input { background: var(--dark); border: 1px solid var(--mid); color: var(--cream); font-family: 'DM Mono', monospace; font-size: 24px; padding: 12px 16px; width: 100%; }
+  .runway-input:focus { outline: none; border-color: var(--rust); }
+  .runway-result { text-align: right; }
+  .runway-months { font-family: 'Playfair Display', serif; font-size: 52px; font-style: italic; line-height: 1; color: var(--rust); margin-bottom: 6px; }
+  .runway-months.warn { color: #d89a3a; }
+  .runway-months.danger { color: #c0453a; }
+  .runway-months-label { font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--sand); }
+
+  .econ-table { background: var(--black); overflow: hidden; }
+  .econ-row { display: grid; grid-template-columns: 90px 1fr 1fr 1fr 1fr; gap: 1px; }
+  .econ-head { background: var(--dark); }
+  .econ-cell { padding: 12px 10px; font-size: 10px; }
+  .econ-head .econ-cell { color: var(--rust); letter-spacing: 0.12em; text-transform: uppercase; text-align: center; }
+  .econ-head .econ-cell:first-child { text-align: left; }
+  .econ-month-name { background: var(--mid); color: var(--cream); display: flex; align-items: center; font-family: 'Playfair Display', serif; font-style: italic; font-size: 15px; padding-left: 14px; }
+  .econ-input { background: var(--dark); border: none; color: var(--cream); font-family: 'DM Mono', monospace; font-size: 12px; padding: 14px 8px; width: 100%; text-align: center; }
+  .econ-input:focus { outline: none; background: #322a24; }
+  .econ-balance { background: var(--dark); color: var(--sand); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 500; }
+  .econ-balance.neg { color: #c0453a; }
+  .econ-balance.pos { color: var(--green); }
+
+  .pricing-note { background: var(--dark); border-left: 3px solid var(--rust); padding: 18px 20px; margin-top: 2px; font-size: 11px; color: var(--sand); letter-spacing: 0.03em; line-height: 1.7; }
+  .pricing-note strong { color: var(--cream); }
+  .pricing-formula { font-size: 12px; color: var(--cream); margin: 10px 0; padding: 10px 14px; background: var(--black); display: inline-block; letter-spacing: 0.03em; }
+
+  /* ── TARGET ── */
+  .target-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; margin-bottom: 2px; }
+  .target-box { padding: 24px 20px; text-align: center; }
+  .target-box.minimum { background: var(--dark); }
+  .target-box.good { background: var(--mid); }
+  .target-box.great { background: var(--rust); }
+  .target-level { font-size: 10px; letter-spacing: 0.25em; text-transform: uppercase; margin-bottom: 12px; }
+  .target-box.minimum .target-level { color: #666; }
+  .target-box.good .target-level { color: var(--sand); }
+  .target-box.great .target-level { color: rgba(245,240,232,0.7); }
+  .target-number { font-family: 'Playfair Display', serif; font-size: 48px; font-style: italic; line-height: 1; margin-bottom: 6px; }
+  .target-box.minimum .target-number { color: #666; }
+  .target-box.good .target-number, .target-box.great .target-number { color: var(--cream); }
+  .target-unit { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; }
+  .target-box.minimum .target-unit { color: #555; }
+  .target-box.good .target-unit { color: #888; }
+  .target-box.great .target-unit { color: rgba(245,240,232,0.6); }
+  .target-note { background: var(--dark); border-left: 3px solid var(--rust); padding: 14px 20px; font-size: 11px; color: var(--sand); letter-spacing: 0.04em; line-height: 1.6; }
+
+  /* ── SETTIMANA ── */
+  .week-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2px; }
+  .week-day { background: var(--black); padding: 24px; }
+  .week-day-name { font-size: 10px; letter-spacing: 0.25em; text-transform: uppercase; color: var(--sand); margin-bottom: 10px; }
+  .week-day-focus { font-family: 'Playfair Display', serif; font-size: 20px; color: var(--cream); font-style: italic; margin-bottom: 10px; }
+  .week-day-items { list-style: none; font-size: 11px; color: #999; line-height: 1.9; letter-spacing: 0.02em; }
+  .week-day-items li::before { content: '— '; color: var(--rust); }
+  .week-day.accent { background: var(--rust); }
+  .week-day.accent .week-day-name { color: rgba(245,240,232,0.65); }
+  .week-day.accent .week-day-focus { color: var(--cream); }
+  .week-day.accent .week-day-items { color: rgba(245,240,232,0.85); }
+  .week-day.accent .week-day-items li::before { color: var(--cream); }
+  .week-day.sunday { background: var(--mid); }
+  .week-day.sunday .week-day-name { color: var(--rust); }
+  .week-day.sunday .week-day-focus { color: var(--cream); }
+  .week-day.sunday .week-day-items { color: #999; }
+  .week-day.rest { display: flex; align-items: center; justify-content: center; min-height: 100px; }
+  .week-day.rest .week-day-focus { color: #555; font-size: 16px; }
+
+  /* ── CHECKLIST ── */
+  .checklist-intro { font-size: 12px; color: #555; margin-bottom: 20px; line-height: 1.65; letter-spacing: 0.02em; }
+  .month-selector { display: flex; gap: 2px; margin-bottom: 2px; flex-wrap: wrap; }
+  .month-btn { background: var(--dark); color: var(--sand); border: none; padding: 12px 20px; font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 0.15em; cursor: pointer; text-transform: uppercase; transition: background 0.15s, color 0.15s; flex: 1; text-align: center; }
+  .month-btn.active { background: var(--rust); color: var(--cream); }
+  .month-btn:hover:not(.active) { background: var(--mid); color: var(--cream); }
+  .week-selector { display: flex; gap: 2px; margin-bottom: 16px; flex-wrap: wrap; }
+  .week-btn { background: var(--dark); color: var(--sand); border: none; padding: 10px 14px; font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 0.1em; cursor: pointer; text-transform: uppercase; transition: background 0.15s, color 0.15s; }
+  .week-btn.active { background: var(--black); color: var(--cream); border: 1px solid var(--rust); }
+  .week-btn:hover:not(.active) { background: var(--mid); color: var(--cream); }
+  .progress-label { font-size: 10px; color: #666; letter-spacing: 0.1em; margin-bottom: 8px; text-transform: uppercase; }
+  .progress-bar-wrap { background: var(--dark); height: 4px; margin-bottom: 20px; overflow: hidden; }
+  .progress-bar { height: 100%; background: var(--rust); transition: width 0.3s ease; }
+  .checklist-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2px; }
+  .checklist-col { background: var(--black); padding: 24px; }
+  .checklist-col-title { font-size: 10px; letter-spacing: 0.25em; text-transform: uppercase; color: var(--rust); margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1px solid rgba(196,82,42,0.3); }
+  .check-item { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 13px; cursor: pointer; }
+  .check-item:last-child { margin-bottom: 0; }
+  .check-box { width: 16px; height: 16px; min-width: 16px; border: 1px solid #555; margin-top: 1px; cursor: pointer; position: relative; transition: background 0.15s, border-color 0.15s; }
+  .check-item.done .check-box { background: var(--rust); border-color: var(--rust); }
+  .check-item.done .check-box::after { content: '✓'; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 10px; color: white; line-height: 16px; text-align: center; }
+  .check-label { font-size: 11px; color: #aaa; line-height: 1.5; letter-spacing: 0.02em; transition: color 0.15s; }
+  .check-item.done .check-label { color: #555; text-decoration: line-through; text-decoration-color: #555; }
+
+  /* ── OBIETTIVI ── */
+  .months-grid { display: grid; gap: 2px; }
+  .month-block { display: grid; grid-template-columns: 180px 1fr; background: var(--black); overflow: hidden; }
+  .month-label { background: var(--dark); padding: 28px 20px; display: flex; flex-direction: column; justify-content: center; gap: 6px; border-right: 1px solid rgba(196,82,42,0.2); }
+  .month-name { font-family: 'Playfair Display', serif; font-size: 22px; color: var(--cream); font-style: italic; }
+  .month-theme { font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--rust); line-height: 1.5; }
+  .month-goals { padding: 24px 28px; background: var(--cream); }
+  .goal-item { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid rgba(0,0,0,0.07); }
+  .goal-item:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+  .goal-num { font-size: 10px; font-weight: 500; color: var(--rust); letter-spacing: 0.1em; min-width: 22px; margin-top: 2px; }
+  .goal-text { font-size: 12px; line-height: 1.65; color: var(--black); letter-spacing: 0.02em; }
+  .goal-text strong { font-weight: 500; }
+
+  /* ── KPI ── */
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; }
+  .kpi-box { background: var(--black); padding: 28px 16px; text-align: center; }
+  .kpi-number { font-family: 'Playfair Display', serif; font-size: 38px; color: var(--rust); font-style: italic; line-height: 1; margin-bottom: 10px; }
+  .kpi-label { font-size: 9px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--sand); line-height: 1.5; }
+
+  /* ── MANTRA ── */
+  .mantra { background: var(--black); padding: 52px 48px; text-align: center; position: relative; overflow: hidden; }
+  .mantra::before { content: '"'; position: absolute; left: 10px; top: -30px; font-family: 'Playfair Display', serif; font-size: 220px; color: rgba(196,82,42,0.07); line-height: 1; }
+  .mantra-text { font-family: 'Playfair Display', serif; font-size: clamp(18px,3vw,30px); color: var(--cream); font-style: italic; line-height: 1.45; position: relative; z-index: 1; }
+  .mantra-author { font-size: 10px; letter-spacing: 0.25em; color: var(--rust); margin-top: 20px; text-transform: uppercase; }
+
+  @media (max-width: 620px) {
+    .header { padding: 40px 20px 32px; }
+    .day-block { grid-template-columns: 80px 1fr; }
+    .runway-hero { grid-template-columns: 1fr; gap: 20px; }
+    .runway-result { text-align: left; }
+    .econ-row { grid-template-columns: 60px 1fr 1fr 1fr 1fr; }
+    .econ-cell { font-size: 8px; padding: 8px 4px; }
+    .econ-input { font-size: 10px; padding: 12px 2px; }
+    .econ-month-name { font-size: 11px; padding-left: 8px; }
+    .target-grid { grid-template-columns: 1fr; }
+    .week-grid { grid-template-columns: 1fr; }
+    .checklist-grid { grid-template-columns: 1fr; }
+    .month-block { grid-template-columns: 1fr; }
+    .month-label { border-right: none; border-bottom: 1px solid rgba(196,82,42,0.2); }
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    .mantra { padding: 36px 20px; }
+    .month-btn { font-size: 10px; padding: 10px 12px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-label">Piano d'azione — Daniele</div>
+  <h1>Da qui a<br><em>Fine Settembre</em></h1>
+  <div class="header-sub">Giugno → Settembre 2026 &nbsp;·&nbsp; 4 mesi &nbsp;·&nbsp; Un passo alla volta</div>
+</div>
+
+<div class="container">
+
+  <!-- 01 SOSTENIBILITÀ ECONOMICA -->
+  <div class="section">
+    <div class="section-title">01 — Sostenibilità economica (questo è il tuo vantaggio)</div>
+    <div class="runway-hero">
+      <div class="runway-input-wrap">
+        <div class="runway-input-label">Runway di partenza (€)</div>
+        <input type="number" class="runway-input" id="startRunway" value="6000">
+      </div>
+      <div class="runway-result">
+        <div class="runway-months" id="runwayMonths">—</div>
+        <div class="runway-months-label">Mesi di autonomia rimanenti</div>
+      </div>
+    </div>
+
+    <div class="econ-table">
+      <div class="econ-row econ-head">
+        <div class="econ-cell">Mese</div>
+        <div class="econ-cell">Spese vita</div>
+        <div class="econ-cell">Materiali</div>
+        <div class="econ-cell">Entrate</div>
+        <div class="econ-cell">Residuo</div>
+      </div>
+      <div class="econ-row" data-month="giu">
+        <div class="econ-cell econ-month-name">Giu</div>
+        <input type="number" class="econ-input" data-field="vita" placeholder="0">
+        <input type="number" class="econ-input" data-field="mat" placeholder="0">
+        <input type="number" class="econ-input" data-field="ent" placeholder="0">
+        <div class="econ-cell econ-balance" data-balance>—</div>
+      </div>
+      <div class="econ-row" data-month="lug">
+        <div class="econ-cell econ-month-name">Lug</div>
+        <input type="number" class="econ-input" data-field="vita" placeholder="0">
+        <input type="number" class="econ-input" data-field="mat" placeholder="0">
+        <input type="number" class="econ-input" data-field="ent" placeholder="0">
+        <div class="econ-cell econ-balance" data-balance>—</div>
+      </div>
+      <div class="econ-row" data-month="ago">
+        <div class="econ-cell econ-month-name">Ago</div>
+        <input type="number" class="econ-input" data-field="vita" placeholder="0">
+        <input type="number" class="econ-input" data-field="mat" placeholder="0">
+        <input type="number" class="econ-input" data-field="ent" placeholder="0">
+        <div class="econ-cell econ-balance" data-balance>—</div>
+      </div>
+      <div class="econ-row" data-month="set">
+        <div class="econ-cell econ-month-name">Set</div>
+        <input type="number" class="econ-input" data-field="vita" placeholder="0">
+        <input type="number" class="econ-input" data-field="mat" placeholder="0">
+        <input type="number" class="econ-input" data-field="ent" placeholder="0">
+        <div class="econ-cell econ-balance" data-balance>—</div>
+      </div>
+    </div>
+
+    <div class="pricing-note">
+      <strong>Logica di prezzo — non vendere mai sotto costo.</strong> Prima di mettere un prezzo a un pezzo, calcola:
+      <div class="pricing-formula">Prezzo = Materiali + (Ore × tariffa oraria) + Margine</div>
+      Esempio: 25€ di tessuto + 6 ore × 12€ + 40% di margine ≈ 135€. Il margine non è un lusso: è quello che ti finanzia il prossimo pezzo e ti tiene in vita. Aggiorna la tabella ogni fine mese — quando vedi il residuo scendere lentamente invece di crollare, l'ansia diventa un numero gestibile.
+    </div>
+  </div>
+
+  <!-- 02 GIORNATA -->
+  <div class="section">
+    <div class="section-title">02 — Struttura della giornata</div>
+    <div class="day-grid">
+      <div class="day-block">
+        <div class="day-time">08:00 – 09:00</div>
+        <div class="day-content"><div class="day-title">Morning review</div><div class="day-desc">Caffè. Guardi cosa hai fatto ieri. Scrivi una sola cosa da finire oggi.</div></div>
+      </div>
+      <div class="day-block core">
+        <div class="day-time">09:00 – 13:00</div>
+        <div class="day-content"><div class="day-title">BLOCCO FISSO — Laboratorio (4 ore)</div><div class="day-desc">Ogni giorno. Senza eccezioni. Telefono giù. Prototipi, cartamodelli, cucito, rifinitura. Lavoro tecnico puro ad alta concentrazione.</div></div>
+      </div>
+      <div class="day-block neutral">
+        <div class="day-time">13:00 – 14:00</div>
+        <div class="day-content"><div class="day-title">Pausa pranzo</div><div class="day-desc">Un'ora. Mangi, esci, stacchi. Non guardare Instagram durante il pranzo.</div></div>
+      </div>
+      <div class="day-block flex">
+        <div class="day-time">14:00 – 18:00</div>
+        <div class="day-content"><div class="day-title">BLOCCO VARIABILE — dipende dal giorno</div><div class="day-desc">Il focus cambia ogni giorno secondo la settimana tipo (sezione 04). Non fai tutto ogni giorno — fai una cosa sola bene.</div></div>
+      </div>
+      <div class="day-block">
+        <div class="day-time">18:00 – 19:00</div>
+        <div class="day-content"><div class="day-title">Chiusura + recap</div><div class="day-desc">Lab in ordine. Scrivi cosa hai fatto e cosa rimane. Stacchi alle 19:00.</div></div>
+      </div>
+    </div>
+    <div class="day-note">↳ Il mattino è <strong>produzione pura</strong>: macchina, taglio, stiro, finitura. La <strong>modellistica</strong> (cartamodelli, Clo 3D) è separata — la fai il venerdì pomeriggio, così lunedì arrivi e parti subito a tagliare senza tempo morto. Una pianificazione che precede l'esecuzione, come in un atelier organizzato. Se vuoi mantenere i progressi sul software, puoi dedicarci un'oretta leggera dopo pranzo quando serve.</div>
+  </div>
+
+  <!-- 03 TARGET -->
+  <div class="section">
+    <div class="section-title">03 — Target di produzione mensile</div>
+    <div class="target-grid">
+      <div class="target-box minimum"><div class="target-level">Minimo</div><div class="target-number">4</div><div class="target-unit">pezzi / mese</div></div>
+      <div class="target-box good"><div class="target-level">Buono</div><div class="target-number">6–8</div><div class="target-unit">pezzi / mese</div></div>
+      <div class="target-box great"><div class="target-level">Ottimo</div><div class="target-number">10+</div><div class="target-unit">pezzi / mese</div></div>
+    </div>
+    <div class="target-note">↳ Il minimo è 1 pezzo a settimana — sotto questo non ha senso. Più produci, più hai da fotografare, da vendere, da mettere nel portfolio. Volume = visibilità = opportunità. Non tutti i pezzi devono essere finali — anche un prototipo documentato conta.</div>
+  </div>
+
+  <!-- 04 SETTIMANA -->
+  <div class="section">
+    <div class="section-title">04 — Settimana tipo (pomeriggi)</div>
+    <div class="week-grid">
+      <div class="week-day"><div class="week-day-name">Lunedì</div><div class="week-day-focus">Networking</div><ul class="week-day-items"><li>Cerchi 2-3 brand o persone da contattare</li><li>Mandi 1-2 email o DM</li><li>Segui le risposte settimane precedenti</li></ul></div>
+      <div class="week-day"><div class="week-day-name">Martedì</div><div class="week-day-focus">Studio e ricerca</div><ul class="week-day-items"><li>Guardi cosa fanno i brand che ami</li><li>Leggi di settore, modellistica, trend</li><li>Aggiorni il portfolio col lavoro del mattino</li></ul></div>
+      <div class="week-day accent"><div class="week-day-name">Mercoledì</div><div class="week-day-focus">Networking</div><ul class="week-day-items"><li>Secondo blocco email/DM della settimana</li><li>Commenti e interazioni su profili settore</li><li>Rispondi a chiunque abbia scritto</li></ul></div>
+      <div class="week-day"><div class="week-day-name">Giovedì</div><div class="week-day-focus">Studio e ricerca</div><ul class="week-day-items"><li>Approfondisci una skill tecnica</li><li>Cerca riferimenti estetici per il prossimo pezzo</li><li>Fotografi il lavoro in corso</li></ul></div>
+      <div class="week-day"><div class="week-day-name">Venerdì</div><div class="week-day-focus">Modellistica + recap</div><ul class="week-day-items"><li>Sviluppi i cartamodelli per la settimana dopo</li><li>Recap: quanti pezzi? Chi ho contattato?</li><li>Compila la checklist e manda materiali al tuo amico</li></ul></div>
+      <div class="week-day sunday"><div class="week-day-name">Domenica</div><div class="week-day-focus">Contenuti</div><ul class="week-day-items"><li>Monti i reel con il tuo amico</li><li>Pianifichi i post della settimana</li><li>Schedulii tutto in anticipo</li></ul></div>
+      <div class="week-day rest"><div class="week-day-focus">Sabato — riposo</div></div>
+    </div>
+  </div>
+
+  <!-- 05 CHECKLIST -->
+  <div class="section">
+    <div class="section-title">05 — Checklist settimanale</div>
+    <p class="checklist-intro">Seleziona il mese e la settimana. La checklist cambia ogni mese in base agli obiettivi di quel periodo. Compilala ogni venerdì — se tre settimane di fila non spunti qualcosa, sai dove sei bloccato.</p>
+    <div class="month-selector" id="monthSelector">
+      <button class="month-btn active" data-month="giugno">Giugno</button>
+      <button class="month-btn" data-month="luglio">Luglio</button>
+      <button class="month-btn" data-month="agosto">Agosto</button>
+      <button class="month-btn" data-month="settembre">Settembre</button>
+    </div>
+    <div class="week-selector" id="weekSelector">
+      <button class="week-btn active" data-week="1">Settimana 1</button>
+      <button class="week-btn" data-week="2">Settimana 2</button>
+      <button class="week-btn" data-week="3">Settimana 3</button>
+      <button class="week-btn" data-week="4">Settimana 4</button>
+    </div>
+    <div class="progress-label" id="progressLabel">0 / 10 completati</div>
+    <div class="progress-bar-wrap"><div class="progress-bar" id="progressBar" style="width: 0%"></div></div>
+    <div class="checklist-grid" id="checklistContainer"></div>
+  </div>
+
+  <!-- 06 OBIETTIVI -->
+  <div class="section">
+    <div class="section-title">06 — Obiettivi mese per mese</div>
+    <div class="months-grid">
+      <div class="month-block">
+        <div class="month-label"><div class="month-name">Giugno</div><div class="month-theme">Inizia.<br>Basta.</div></div>
+        <div class="month-goals">
+          <div class="goal-item"><div class="goal-num">01</div><div class="goal-text"><strong>Minimo 4 pezzi prodotti</strong> (obiettivo 6-8), ognuno fotografato e documentato.</div></div>
+          <div class="goal-item"><div class="goal-num">02</div><div class="goal-text"><strong>Apri Instagram e TikTok questa settimana.</strong> Bio, foto del laboratorio, il pantalone. Non deve essere perfetto.</div></div>
+          <div class="goal-item"><div class="goal-num">03</div><div class="goal-text"><strong>Pubblica almeno 8 contenuti.</strong> Il contenuto di processo performa meglio del prodotto finito.</div></div>
+          <div class="goal-item"><div class="goal-num">04</div><div class="goal-text"><strong>Contatta 10 brand o designer.</strong> Non chiedi lavoro — chiedi una conversazione.</div></div>
+        </div>
+      </div>
+      <div class="month-block">
+        <div class="month-label"><div class="month-name">Luglio</div><div class="month-theme">Prima<br>vendita reale</div></div>
+        <div class="month-goals">
+          <div class="goal-item"><div class="goal-num">01</div><div class="goal-text"><strong>Minimo 4 pezzi</strong> (obiettivo 6-8), almeno uno pensato per la vendita diretta.</div></div>
+          <div class="goal-item"><div class="goal-num">02</div><div class="goal-text"><strong>Vendi almeno un pezzo</strong> — con prezzo calcolato secondo la formula (sezione 01). I soldi veri cambiano la mentalità.</div></div>
+          <div class="goal-item"><div class="goal-num">03</div><div class="goal-text"><strong>Portfolio digitale pronto</strong> — PDF o Notion da mandare in cinque minuti.</div></div>
+          <div class="goal-item"><div class="goal-num">04</div><div class="goal-text"><strong>Segui 3 risposte</strong> dal networking di giugno — un caffè, una chiamata, uno scambio.</div></div>
+        </div>
+      </div>
+      <div class="month-block">
+        <div class="month-label"><div class="month-name">Agosto</div><div class="month-theme">Valuta<br>e aggiusta</div></div>
+        <div class="month-goals">
+          <div class="goal-item"><div class="goal-num">01</div><div class="goal-text"><strong>Minimo 4 pezzi</strong>, orientati a comporre 3-4 capi coordinati per la capsule di settembre.</div></div>
+          <div class="goal-item"><div class="goal-num">02</div><div class="goal-text"><strong>Guarda i numeri</strong> — la tabella economica (sezione 01) ti dice se il residuo regge. I dati, non le sensazioni.</div></div>
+          <div class="goal-item"><div class="goal-num">03</div><div class="goal-text">Vendite a 500€+/mese: <strong>spingi il brand.</strong> Quasi zero: <strong>inizia a guardare offerte</strong> di lavoro nel settore.</div></div>
+          <div class="goal-item"><div class="goal-num">04</div><div class="goal-text"><strong>Identifica la skill che ti manca</strong> e cerca un corso mirato — 4-8 settimane, non tre anni.</div></div>
+        </div>
+      </div>
+      <div class="month-block">
+        <div class="month-label"><div class="month-name">Settembre</div><div class="month-theme">Prima<br>decisione vera</div></div>
+        <div class="month-goals">
+          <div class="goal-item"><div class="goal-num">01</div><div class="goal-text"><strong>Lancia la capsule.</strong> Annunci sui social, prezzi chiari, modalità d'ordine chiara. Non aspetti la perfezione.</div></div>
+          <div class="goal-item"><div class="goal-num">02</div><div class="goal-text"><strong>Portfolio professionale curato</strong> — i pezzi migliori dei 16+ prodotti, pronto da mandare a chiunque.</div></div>
+          <div class="goal-item"><div class="goal-num">03</div><div class="goal-text"><strong>Decisione finale:</strong> il residuo + le entrate dicono che il brand regge? Continui. Non ancora? Cerchi lavoro nel settore — ora hai portfolio e contatti.</div></div>
+          <div class="goal-item"><div class="goal-num">04</div><div class="goal-text"><strong>Hai una rete.</strong> 4 mesi di contatti e relazioni. Non sei più da solo nel settore.</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 07 KPI -->
+  <div class="section">
+    <div class="section-title">07 — Come misuri il progresso a fine settembre</div>
+    <div class="kpi-grid">
+      <div class="kpi-box"><div class="kpi-number">2×</div><div class="kpi-label">Post minimi<br>a settimana</div></div>
+      <div class="kpi-box"><div class="kpi-number">30+</div><div class="kpi-label">Brand o persone<br>contattati</div></div>
+      <div class="kpi-box"><div class="kpi-number">16+</div><div class="kpi-label">Pezzi prodotti<br>e documentati</div></div>
+      <div class="kpi-box"><div class="kpi-number">≥0</div><div class="kpi-label">Residuo<br>ancora positivo</div></div>
+    </div>
+  </div>
+
+  <!-- MANTRA -->
+  <div class="mantra">
+    <div class="mantra-text">Smetti di aspettare il momento giusto.<br>Il momento giusto è questa settimana.</div>
+    <div class="mantra-author">Daniele — Giugno 2026</div>
+  </div>
+
+</div>
+
+<script>
+const STORAGE_KEY = 'daniele_plan_v4';
+
+const CHECKLISTS = {
+  giugno: {
+    produzione: ['Ho lavorato in laboratorio almeno 4 mattine','Ho prodotto o avanzato su almeno 1 pezzo nuovo','Ho preparato i cartamodelli del venerdì per la settimana dopo','Ho fotografato tutto il lavoro fatto','Ho pubblicato almeno 2 contenuti'],
+    networking: ['Ho aperto o aggiornato Instagram e TikTok','Ho contattato almeno 2 brand o designer nuovi','Ho interagito su profili del settore','Ho mandato materiali al mio amico per domenica','Ho aggiornato la tabella economica (fine mese)']
+  },
+  luglio: {
+    produzione: ['Ho prodotto o avanzato su almeno 1 pezzo nuovo','Ho fotografato e documentato i pezzi','Ho aggiornato il portfolio digitale','Ho pubblicato almeno 2-3 contenuti','Ho calcolato il prezzo di un pezzo con la formula'],
+    networking: ['Ho contattato almeno 2 brand o persone nuove','Ho seguito up su una risposta ricevuta','Ho provato a vendere almeno un pezzo','Ho mandato materiali al mio amico per domenica','Ho aggiornato la tabella economica (fine mese)']
+  },
+  agosto: {
+    produzione: ['Ho avanzato su almeno 1 pezzo della capsule','Ho fotografato e documentato i pezzi','Ho lavorato sulla coerenza estetica tra i capi','Ho pubblicato almeno 2 contenuti','Ho dedicato tempo a colmare una skill tecnica'],
+    networking: ['Ho guardato i numeri reali (residuo, ordini, follower)','Ho contattato almeno 2 brand o persone nuove','Ho seguito up sui contatti di luglio','Ho mandato materiali al mio amico per domenica','Decisione brand vs lavoro presa (fine mese)']
+  },
+  settembre: {
+    produzione: ['Ho finalizzato almeno un pezzo della capsule','Ho aggiornato il portfolio professionale','Ho fotografato la capsule in modo coerente','Ho pubblicato almeno 2-3 contenuti sulla capsule','Ho fissato prezzi e modalità d\'ordine'],
+    networking: ['Ho annunciato la capsule sui social','Ho contattato brand o atelier col portfolio','Ho seguito up su tutti i contatti attivi','Ho mandato materiali al mio amico per domenica','Ho fatto il bilancio finale dei 4 mesi']
+  }
+};
+
+function getState() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; } catch { return {}; } }
+function saveState(s) { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); } catch {} }
+
+let state = getState();
+if (!state.checklist) state.checklist = {};
+if (!state.econ) state.econ = {};
+
+/* ---- ECONOMIA ---- */
+function initEcon() {
+  const startInput = document.getElementById('startRunway');
+  if (state.econ.start != null) startInput.value = state.econ.start;
+
+  startInput.addEventListener('input', () => { state.econ.start = parseFloat(startInput.value) || 0; saveState(state); recalcEcon(); });
+
+  document.querySelectorAll('.econ-row[data-month]').forEach(row => {
+    const m = row.dataset.month;
+    row.querySelectorAll('.econ-input').forEach(inp => {
+      const f = inp.dataset.field;
+      const key = `${m}_${f}`;
+      if (state.econ[key] != null) inp.value = state.econ[key];
+      inp.addEventListener('input', () => { state.econ[key] = parseFloat(inp.value) || 0; saveState(state); recalcEcon(); });
+    });
+  });
+  recalcEcon();
+}
+
+function recalcEcon() {
+  const start = parseFloat(document.getElementById('startRunway').value) || 0;
+  const months = ['giu','lug','ago','set'];
+  let balance = start;
+  let totalNetMonthlyBurn = 0;
+  let monthsWithData = 0;
+
+  months.forEach(m => {
+    const vita = state.econ[`${m}_vita`] || 0;
+    const mat = state.econ[`${m}_mat`] || 0;
+    const ent = state.econ[`${m}_ent`] || 0;
+    const net = ent - vita - mat;
+    const hasData = (vita || mat || ent);
+    if (hasData) { totalNetMonthlyBurn += net; monthsWithData++; }
+    balance += net;
+
+    const row = document.querySelector(`.econ-row[data-month="${m}"]`);
+    const cell = row.querySelector('[data-balance]');
+    if (hasData) {
+      cell.textContent = Math.round(balance) + '€';
+      cell.classList.toggle('neg', balance < 0);
+      cell.classList.toggle('pos', balance >= start);
+    } else {
+      cell.textContent = '—';
+      cell.classList.remove('neg','pos');
+    }
+  });
+
+  const monthsEl = document.getElementById('runwayMonths');
+  let avgNet = monthsWithData ? totalNetMonthlyBurn / monthsWithData : 0;
+  if (avgNet >= 0 && monthsWithData) {
+    monthsEl.textContent = '∞';
+    monthsEl.className = 'runway-months';
+  } else if (avgNet < 0) {
+    const m = balance / Math.abs(avgNet);
+    monthsEl.textContent = m.toFixed(1);
+    monthsEl.className = 'runway-months' + (m < 2 ? ' danger' : m < 4 ? ' warn' : '');
+  } else {
+    const burn = 1200;
+    const m = start / burn;
+    monthsEl.textContent = '~' + m.toFixed(1);
+    monthsEl.className = 'runway-months';
+  }
+}
+
+/* ---- CHECKLIST ---- */
+let currentMonth = 'giugno';
+let currentWeek = 1;
+
+function ckKey(month, week, col, idx) { return `${month}_w${week}_${col}_${idx}`; }
+
+function buildChecklist() {
+  const container = document.getElementById('checklistContainer');
+  const data = CHECKLISTS[currentMonth];
+  const cols = [
+    { title: 'Produzione & Portfolio', key: 'produzione', items: data.produzione },
+    { title: 'Visibilità & Networking', key: 'networking', items: data.networking },
+  ];
+  container.innerHTML = cols.map(col => `
+    <div class="checklist-col">
+      <div class="checklist-col-title">${col.title}</div>
+      ${col.items.map((item, idx) => `
+        <div class="check-item" data-col="${col.key}" data-idx="${idx}">
+          <div class="check-box"></div><div class="check-label">${item}</div>
+        </div>`).join('')}
+    </div>`).join('');
+
+  container.querySelectorAll('.check-item').forEach(item => {
+    item.addEventListener('click', () => {
+      const key = ckKey(currentMonth, currentWeek, item.dataset.col, item.dataset.idx);
+      state.checklist[key] = !state.checklist[key];
+      saveState(state);
+      updateChecks();
+    });
+  });
+  updateChecks();
+}
+
+function updateChecks() {
+  const items = document.querySelectorAll('.check-item');
+  let done = 0;
+  items.forEach(item => {
+    const key = ckKey(currentMonth, currentWeek, item.dataset.col, item.dataset.idx);
+    if (state.checklist[key]) { item.classList.add('done'); done++; }
+    else { item.classList.remove('done'); }
+  });
+  const total = items.length;
+  document.getElementById('progressLabel').textContent = `${done} / ${total} completati`;
+  document.getElementById('progressBar').style.width = `${(done/total)*100}%`;
+}
+
+document.querySelectorAll('.month-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.month-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentMonth = btn.dataset.month;
+    currentWeek = 1;
+    document.querySelectorAll('.week-btn').forEach((b,i) => b.classList.toggle('active', i===0));
+    buildChecklist();
+  });
+});
+
+document.querySelectorAll('.week-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.week-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentWeek = parseInt(btn.dataset.week);
+    updateChecks();
+  });
+});
+
+initEcon();
+buildChecklist();
+</script>
+</body>
+</html>
